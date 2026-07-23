@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="description"
+        content="A cute 3D browser game with 10 levels. Help the frog jump across lily pads and reach home!">
+    <title>The Frog's Journey Home – 3D Adventure</title>
+
+    <link rel="stylesheet" href="style.css">
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&family=Outfit:wght@400;700;900&family=Orbitron:wght@700;900&family=Righteous&display=swap"
+        rel="stylesheet">
+
+    <!-- Three.js via importmap -->
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "https://unpkg.com/three@0.150.0/build/three.module.js"
+        }
+      }
+    </script>
+</head>
+
+<body>
+
+    <!-- Full-screen 3D canvas -->
+    <div id="game-container"></div>
+
+
+
+    <!-- ───────────────── PLAYSITE INTRO SPLASH SCREEN ───────────────── -->
+    <div id="intro-screen" class="intro-overlay hidden" style="display: none !important;">
+        <div class="intro-content">
+            <!-- Custom PlaySite Logo Badge -->
+            <div class="playsite-logo-container">
+                <div class="logo-glow-ring"></div>
+                <div class="logo-badge">
+                    <svg class="playsite-icon" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <circle cx="32" cy="32" r="30" fill="url(#logo-grad)" stroke="#818CF8" stroke-width="2.5"/>
+                        <path d="M20 25C20 22.2386 22.2386 20 25 20H39C41.7614 20 44 22.2386 44 25V39C44 41.7614 41.7614 44 39 44H25C22.2386 44 20 41.7614 20 39V25Z" fill="#0F172A"/>
+                        <path d="M32 25V33M28 29H36" stroke="#818CF8" stroke-width="3" stroke-linecap="round"/>
+                        <circle cx="26" cy="38" r="2.2" fill="#F43F5E"/>
+                        <circle cx="38" cy="38" r="2.2" fill="#10B981"/>
+                        <circle cx="32" cy="38" r="2.2" fill="#F59E0B"/>
+                        <defs>
+                            <linearGradient id="logo-grad" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
+                                <stop stop-color="#4F46E5"/>
+                                <stop offset="1" stop-color="#9333EA"/>
+                            </linearGradient>
+                        </defs>
+                    </svg>
+                </div>
+            </div>
+
+            <!-- Stylish Brand Title -->
+            <h1 class="playsite-title">Play<span class="highlight">Site</span></h1>
+            <p class="playsite-subtitle">GAME STUDIOS</p>
+
+            <!-- Black Developer Info Card -->
+            <div class="intro-dev-info" style="margin: 18px auto 10px auto; max-width: 320px; padding: 12px 16px; background: rgba(0, 0, 0, 0.85); border: 2px solid #334155; border-radius: 16px; text-align: center; color: #F8FAFC; box-shadow: 0 8px 24px rgba(0,0,0,0.6); backdrop-filter: blur(8px);">
+                <div style="font-size: 0.85rem; font-weight: 700; color: #818CF8; letter-spacing: 1px; text-transform: uppercase; margin-bottom: 4px;">💡 Why I Made This Game</div>
+                <div style="font-size: 0.95rem; font-weight: 600; color: #FFF;">"I made this game because it was <strong>fun</strong>, <strong>easy</strong>, and <strong>practical</strong>!"</div>
+            </div>
+
+            <!-- Loading bar indicator -->
+            <div class="intro-loading-bar">
+                <div class="intro-loading-fill"></div>
+            </div>
+            <p class="intro-hint">Click anywhere or press any key to start</p>
+        </div>
+    </div>
+
+    <!-- Fade overlay for level transitions -->
+    <div id="fade-overlay"></div>
+
+    <!-- ───────────────── HUD ───────────────── -->
+    <div id="hud" class="hidden">
+        <!-- Level counter -->
+        <div class="hud-item level-container">
+            <span class="hud-icon">🐸</span>
+            <span>Lv</span>
+            <span id="level-value">1</span>
+        </div>
+
+        <!-- Lives -->
+        <div class="hud-item lives-container">
+            <span class="hud-icon">❤️</span>
+            <span id="lives-value">3</span>
+        </div>
+
+        <!-- Score -->
+        <div class="hud-item score-container">
+            <span class="hud-icon">🪰</span>
+            <span id="score-value">0</span>
+        </div>
+
+        <!-- High Score -->
+        <div class="hud-item highscore-container">
+            <span class="hud-icon">🏆</span>
+            <span id="highscore-value">0</span>
+        </div>
+
+        <!-- Shop Button -->
+        <button id="hud-shop-btn" class="hud-btn" aria-label="Open Shop">
+            <span class="toggle-icon">🛍️</span>
+        </button>
+
+        <!-- Pet Shop Button -->
+        <button id="hud-pet-btn" class="hud-btn" aria-label="Open Pet Shop">
+            <span class="toggle-icon">🐾</span>
+        </button>
+
+        <!-- Cheat Code Button -->
+        <button id="hud-cheat-btn" class="hud-btn" aria-label="Enter Cheat Code" title="Secret Code">
+            <span class="toggle-icon">🔑</span>
+        </button>
+
+        <!-- Info / Developer Story Button -->
+        <button id="hud-info-btn" class="hud-btn" aria-label="About the Game" title="Why I Made This Game">
+            <span class="toggle-icon">ℹ️</span>
+        </button>
+
+        <!-- Day / Night Toggle -->
+        <button id="theme-toggle" class="hud-btn" aria-label="Toggle Day/Night">
+            <span class="toggle-icon">☀️</span>
+        </button>
+    </div>
+
+    <!-- ───────────────── BOSS TIMER ───────────────── -->
+    <div id="boss-timer-container" class="hidden">
+        <div class="boss-timer-box">
+            <span class="boss-title">🦈 MEGALODON</span>
+            <div class="boss-progress-bar">
+                <div id="boss-progress-fill" style="width: 100%;"></div>
+            </div>
+            <span id="boss-timer-text">Survive: 30.0s</span>
+        </div>
+    </div>
+
+    <!-- ───────────────── START SCREEN ───────────────── -->
+    <div id="menu-screen" class="overlay">
+        <div class="glass-panel">
+            <h1 class="game-title">🐸 The Frog's Journey Home</h1>
+            <p class="game-story">Help the little frog return home across 11 exciting levels (including a final shark boss)! Jump from lily pad to lily
+                pad, collect tasty flies, and beware of the hazards.</p>
+
+            <div class="instructions">
+                <h3>How to Play</h3>
+                <p>⌨️ <strong>WASD</strong> or <strong>Arrow Keys</strong> — hop one tile at a time</p>
+                <p>📱 Tap the D-pad on mobile</p>
+                <p>🪰 Collect flies for bonus points &nbsp;|&nbsp; 🏠 Reach the portal to advance</p>
+            </div>
+
+
+
+            <!-- Menu buttons -->
+            <div class="menu-btn-row">
+                <button id="new-game-btn" class="action-btn">New Game</button>
+                <button id="continue-btn" class="action-btn continue-btn">Continue (Lv <span
+                        id="continue-level">1</span>)</button>
+                <button id="menu-shop-btn" class="action-btn shop-btn">🛍️ Shop</button>
+                <button id="menu-pet-btn" class="action-btn shop-btn">🐾 Pets</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ───────────────── COSMETICS SHOP SCREEN ───────────────── -->
+    <div id="shop-screen" class="overlay hidden">
+        <div class="glass-panel shop-panel">
+            <div class="shop-header">
+                <h2 class="screen-title text-gold">🐸 Frog Wardrobe Shop</h2>
+                <div class="shop-balance">
+                    <span>Your Flies:</span>
+                    <strong id="shop-fly-balance">0</strong> 🪰
+                </div>
+            </div>
+            <p class="screen-desc">Spend your collected flies to unlock cool 3D hats & accessories!</p>
+
+            <div id="shop-items-container" class="shop-grid">
+                <!-- Dynamically populated by ui.js -->
+            </div>
+
+            <button id="close-shop-btn" class="action-btn restart-btn">Close ✖️</button>
+        </div>
+    </div>
+
+    <!-- ───────────────── PET SHOP SCREEN ───────────────── -->
+    <div id="pet-shop-screen" class="overlay hidden">
+        <div class="glass-panel shop-panel">
+            <div class="shop-header">
+                <h2 class="screen-title text-gold">🐾 Peaceful Pet Shop</h2>
+                <div class="shop-balance">
+                    <span>Your Flies:</span>
+                    <strong id="pet-shop-fly-balance">0</strong> 🪰
+                </div>
+            </div>
+            <p class="screen-desc">Buy peaceful pets to follow you and give you special abilities!</p>
+
+            <div id="pet-shop-items-container" class="shop-grid">
+                <!-- Dynamically populated by ui.js -->
+            </div>
+
+            <button id="close-pet-shop-btn" class="action-btn restart-btn">Close ✖️</button>
+        </div>
+    </div>
+
+    <!-- ───────────────── LEVEL COMPLETE ───────────────── -->
+    <div id="level-complete-screen" class="overlay hidden">
+        <div class="glass-panel level-complete-panel">
+            <h2 class="screen-title text-gold">Level Complete! ⭐</h2>
+            <p class="screen-desc" id="level-complete-desc">Great hopping!</p>
+
+            <div class="stats-summary">
+                <p>Flies Collected: <strong id="lc-flies">0</strong> 🪰</p>
+                <p>Lives Remaining: <strong id="lc-lives">3</strong> ❤️</p>
+                <p>Score: <strong id="lc-score">0</strong></p>
+            </div>
+
+            <button id="next-level-btn" class="action-btn next-btn">Next Level ➡️</button>
+        </div>
+    </div>
+
+    <!-- ───────────────── GAME OVER ───────────────── -->
+    <div id="game-over-screen" class="overlay hidden">
+        <div class="glass-panel game-over-panel">
+            <h2 class="screen-title text-danger">Game Over 💦</h2>
+            <p class="screen-desc">The frog ran out of lives. Better luck next time!</p>
+
+            <div class="stats-summary">
+                <p>Reached Level: <strong id="game-over-level">1</strong></p>
+                <p>Final Score: <strong id="game-over-score">0</strong> 🪰</p>
+                <p>High Score: <strong id="game-over-highscore">0</strong> 🏆</p>
+            </div>
+
+            <button id="restart-game-over-btn" class="action-btn restart-btn">Try Again</button>
+        </div>
+    </div>
+
+    <!-- ───────────────── VICTORY (All 10 Levels) ───────────────── -->
+    <div id="victory-screen" class="overlay hidden">
+        <div class="glass-panel victory-panel">
+            <h2 class="screen-title text-success">🎉 You Beat the Game!</h2>
+            <p class="screen-desc">Amazing! The frog has completed all 10 levels and is finally home!</p>
+
+            <div class="stats-summary">
+                <p>Total Score: <strong id="victory-score">0</strong> 🪰</p>
+                <p>Lives Remaining: <strong id="victory-lives">3</strong> ❤️</p>
+                <p>High Score: <strong id="victory-highscore">0</strong> 🏆</p>
+            </div>
+
+            <button id="restart-victory-btn" class="action-btn restart-btn">Play Again</button>
+        </div>
+    </div>
+
+    <!-- ───────────────── CHEAT CODE MODAL ───────────────── -->
+    <div id="cheat-modal" class="overlay hidden">
+        <div class="glass-panel modal-panel">
+            <button id="cheat-close-btn" class="close-btn" aria-label="Close Cheat Menu">&times;</button>
+            <h2 class="shop-title">🔑 Enter Secret Code</h2>
+            <p style="color: #ddd; font-size: 0.9rem; margin-bottom: 15px;">Enter a secret cheat code below to activate special powers!</p>
+            
+            <div style="display: flex; gap: 8px; justify-content: center; width: 100%; margin-bottom: 15px;">
+                <input type="text" id="cheat-input" placeholder="Enter code..." style="text-transform: uppercase; padding: 10px 14px; font-size: 1.1rem; font-weight: bold; letter-spacing: 2px; text-align: center; border-radius: 12px; border: 2px solid #FFD700; background: rgba(0,0,0,0.6); color: #FFF; width: 65%; outline: none;">
+                <button id="cheat-submit-btn" class="action-btn" style="padding: 10px 16px; font-size: 1rem;">Activate</button>
+            </div>
+            
+            <div id="cheat-status-msg" style="min-height: 24px; font-weight: bold; font-size: 0.9rem; color: #FFD700;"></div>
+        </div>
+    </div>
+    <!-- ───────────────── ABOUT / INFO MODAL ───────────────── -->
+    <div id="info-modal" class="overlay hidden">
+        <div class="glass-panel modal-panel">
+            <button id="info-close-btn" class="close-btn" aria-label="Close Info Menu">&times;</button>
+            <h2 class="shop-title">💡 Why I Made This Game</h2>
+            <div style="text-align: center; line-height: 1.6; margin-top: 15px; margin-bottom: 20px; font-size: 1.05rem; color: #FFF;">
+                <p>I created <strong>The Frog's Journey Home</strong> because it was:</p>
+                <div style="display: flex; justify-content: space-around; margin: 15px 0; gap: 10px;">
+                    <div style="background: rgba(255,255,255,0.15); padding: 10px 15px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.3); flex: 1;">
+                        <span style="font-size: 1.6rem; display: block;">🎉</span>
+                        <strong>Fun</strong>
+                    </div>
+                    <div style="background: rgba(255,255,255,0.15); padding: 10px 15px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.3); flex: 1;">
+                        <span style="font-size: 1.6rem; display: block;">✨</span>
+                        <strong>Easy</strong>
+                    </div>
+                    <div style="background: rgba(255,255,255,0.15); padding: 10px 15px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.3); flex: 1;">
+                        <span style="font-size: 1.6rem; display: block;">🛠️</span>
+                        <strong>Practical</strong>
+                    </div>
+                </div>
+                <p style="font-size: 0.9rem; color: #ddd; margin-top: 10px;">Thank you for playing and helping the little frog on its journey!</p>
+            </div>
+            <button id="info-ok-btn" class="action-btn" style="padding: 8px 24px;">Got It!</button>
+        </div>
+    </div>
+
+    <!-- ───────────────── MOBILE D-PAD ───────────────── -->
+    <div id="mobile-controls" class="hidden">
+        <div class="dpad">
+            <button id="dpad-up" class="dpad-btn" aria-label="Move Up">▲</button>
+            <div class="dpad-middle-row">
+                <button id="dpad-left" class="dpad-btn" aria-label="Move Left">◀</button>
+                <div class="dpad-center-spacer"></div>
+                <button id="dpad-right" class="dpad-btn" aria-label="Move Right">▶</button>
+            </div>
+            <button id="dpad-down" class="dpad-btn" aria-label="Move Down">▼</button>
+        </div>
+    </div>
+
+    <script type="module" src="main.js"></script>
+
+</body>
+
+</html>
